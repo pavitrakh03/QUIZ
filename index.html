@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Big Brain Battle: Handloom Edition</title>
+<meta name="description" content="A 30-question interactive quiz celebrating National Handloom Day — India's weaving heritage, techniques, and the artisans who keep it alive.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2322405F%22/><path d=%22M15 50 Q30 30 50 30 Q70 30 85 50 Q70 70 50 70 Q30 70 15 50 Z%22 fill=%22%23D9A438%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700;9..144,900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="loom-border" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="brand">
+    <p class="brand-eyebrow">National Handloom Day &middot; 7 August</p>
+    <h1 class="brand-title">The Big Brain Battle</h1>
+    <p class="brand-sub">Handloom Edition</p>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ START SCREEN ============ -->
+  <section id="screen-start" class="screen active" aria-labelledby="start-heading">
+    <div class="panel intro-panel">
+      <h2 id="start-heading" class="sr-only">Start the quiz</h2>
+      <p class="intro-copy">
+        Every 7 August, India pauses to honour the hands that keep its looms running —
+        the artisans who turn raw thread into Banarasi brocade, Ikat, and Khadi.
+        This 30-question battle tests how well you know the craft, the geography,
+        and the history woven into the cloth. Thread the shuttle and see how far you get
+        before the last card is punched.
+      </p>
+
+      <div class="field-group">
+        <label for="playerName">Your name (for the leaderboard)</label>
+        <input type="text" id="playerName" maxlength="24" placeholder="e.g. Aditi" autocomplete="off">
+      </div>
+
+      <fieldset class="mode-toggle">
+        <legend>Mode</legend>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="timed" checked>
+          <span class="mode-label">Battle <em>&middot; timed, 20s per question</em></span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="mode" value="practice">
+          <span class="mode-label">Practice <em>&middot; untimed, no pressure</em></span>
+        </label>
+      </fieldset>
+
+      <div class="cta-row">
+        <button id="btnStart" class="btn btn-primary">
+          <svg class="shuttle-icon" viewBox="0 0 64 20" aria-hidden="true">
+            <path d="M2 10 Q10 2 32 2 Q54 2 62 10 Q54 18 32 18 Q10 18 2 10 Z" fill="currentColor"/>
+            <circle cx="32" cy="10" r="2.4" fill="var(--khadi)"/>
+          </svg>
+          Pass the Shuttle — Start
+        </button>
+        <button id="btnShowLeaderboard" class="btn btn-ghost">View Leaderboard</button>
+      </div>
+
+      <p class="q-count">30 questions &middot; one best answer each</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <section id="screen-quiz" class="screen" aria-labelledby="quiz-heading">
+    <h2 id="quiz-heading" class="sr-only">Quiz in progress</h2>
+
+    <div class="loom-tracker" id="loomTracker" aria-hidden="true"></div>
+
+    <div class="quiz-hud">
+      <span class="hud-item" id="hudCounter">Q 01 / 30</span>
+      <span class="hud-item" id="hudScore">Score: 0</span>
+      <span class="hud-item hud-streak" id="hudStreak" hidden>🧵 Streak &times;0</span>
+      <span class="hud-item hud-timer" id="hudTimerWrap">
+        <span id="hudTimer">0:20</span>
+      </span>
+    </div>
+    <div class="timer-track" id="timerTrackWrap">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+
+    <div class="panel question-panel">
+      <p class="question-text" id="questionText">Question text goes here</p>
+      <div class="options-grid" id="optionsGrid" role="group" aria-label="Answer options"></div>
+      <p class="weaver-note" id="weaverNote" hidden></p>
+      <div class="continue-row">
+        <button id="btnNext" class="btn btn-primary" hidden>Next Question &rarr;</button>
+      </div>
+    </div>
+
+    <p class="live-region sr-only" id="liveRegion" aria-live="polite"></p>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section id="screen-result" class="screen" aria-labelledby="result-heading">
+    <div class="panel result-panel">
+      <h2 id="result-heading" class="sr-only">Your results</h2>
+      <p class="result-eyebrow">Your Woven Record</p>
+      <div class="loom-tracker loom-tracker--final" id="loomTrackerFinal" aria-hidden="true"></div>
+
+      <div class="score-block">
+        <span class="score-big" id="resultScore">0 / 30</span>
+        <span class="rank-title" id="resultRank">First Thread</span>
+        <p class="rank-blurb" id="resultBlurb"></p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><span class="stat-num" id="statAccuracy">0%</span><span class="stat-label">Accuracy</span></div>
+        <div class="stat"><span class="stat-num" id="statStreak">0</span><span class="stat-label">Best streak</span></div>
+        <div class="stat"><span class="stat-num" id="statTime">0:00</span><span class="stat-label">Time taken</span></div>
+      </div>
+
+      <div class="save-row">
+        <button id="btnSaveScore" class="btn btn-primary">Save to Leaderboard</button>
+        <span class="save-confirm" id="saveConfirm" hidden>Saved &#10003;</span>
+      </div>
+
+      <div class="cta-row">
+        <button id="btnRestart" class="btn btn-secondary">Weave Again</button>
+        <button id="btnCopyResult" class="btn btn-ghost">Copy Result</button>
+        <button id="btnGoLeaderboard" class="btn btn-ghost">View Leaderboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARD SCREEN ============ -->
+  <section id="screen-leaderboard" class="screen" aria-labelledby="lb-heading">
+    <div class="panel leaderboard-panel">
+      <h2 id="lb-heading">Leaderboard</h2>
+      <p class="lb-sub">Stored on this device only — great for a classroom screen, private everywhere else.</p>
+      <ol class="lb-list" id="lbList"></ol>
+      <p class="lb-empty" id="lbEmpty" hidden>No scores yet. Be the first to weave a run.</p>
+      <div class="cta-row">
+        <button id="btnLbBack" class="btn btn-primary">Back to Start</button>
+        <button id="btnLbClear" class="btn btn-ghost">Clear Leaderboard</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Built for National Handloom Day &middot; 7 August &middot; Free to use in the classroom.</p>
+</footer>
+
+<div class="loom-border" aria-hidden="true"></div>
+
+<script src="js/questions.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
